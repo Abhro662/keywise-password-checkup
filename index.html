@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f5f0">
+  <title>Keywise — Password checkup</title>
+  <style>
+    :root { color-scheme: light; --ink:#17241d; --muted:#6c796f; --green:#176b4b; --mint:#e7f4ec; --line:#e3e9e3; --paper:#fff; --bg:#f5f7f3; --orange:#c87535; }
+    * { box-sizing:border-box }
+    body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    .shell { max-width:1100px; margin:auto; padding:28px 28px 54px; }
+    header { display:flex; align-items:center; justify-content:space-between; padding:8px 0 45px; }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:750; letter-spacing:-.04em; font-size:20px; }
+    .brand-mark { width:34px; height:34px; display:grid; place-items:center; background:var(--green); color:white; border-radius:11px; }
+    .local-tag { color:var(--green); font-size:13px; font-weight:650; background:var(--mint); border-radius:999px; padding:7px 12px; }
+    .hero { max-width:680px; margin:0 auto 34px; text-align:center; }
+    .eyebrow { color:var(--green); text-transform:uppercase; letter-spacing:.13em; font-size:11px; font-weight:750; }
+    h1 { font-size:clamp(36px,6vw,58px); letter-spacing:-.055em; line-height:1.03; margin:12px 0 16px; }
+    .hero p { color:var(--muted); font-size:17px; margin:0 auto; max-width:530px; }
+    .layout { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(270px,.8fr); gap:20px; max-width:880px; margin:auto; align-items:start; }
+    .card { background:var(--paper); border:1px solid var(--line); border-radius:20px; padding:25px; box-shadow:0 8px 24px #17241d08; }
+    .card h2 { font-size:17px; margin:0 0 5px; letter-spacing:-.02em; }
+    .sub { font-size:13px; color:var(--muted); margin:0 0 19px; }
+    .input-wrap { position:relative; }
+    input[type=password], input[type=text] { width:100%; border:1px solid #d7dfd8; border-radius:12px; background:#fbfcfa; padding:15px 88px 15px 15px; color:var(--ink); font:inherit; outline:none; transition:.15s; }
+    input:focus { border-color:var(--green); box-shadow:0 0 0 3px #176b4b18; }
+    .input-action { position:absolute; right:9px; top:50%; transform:translateY(-50%); }
+    button { border:0; cursor:pointer; font:inherit; font-weight:650; transition:transform .15s, background .15s; }
+    button:active { transform:scale(.98); }
+    .quiet { color:var(--green); background:transparent; border-radius:8px; padding:7px 9px; font-size:13px; }
+    .quiet:hover { background:var(--mint); }
+    .meter { margin:20px 0 15px; }
+    .meter-top { display:flex; justify-content:space-between; gap:12px; font-size:13px; color:var(--muted); margin-bottom:9px; }
+    .status { font-weight:750; color:var(--ink); }
+    .track { height:7px; border-radius:99px; background:#edf0ec; overflow:hidden; }
+    .fill { height:100%; width:0; border-radius:99px; background:#cbd4cd; transition:width .25s, background .25s; }
+    .feedback { min-height:23px; font-size:13px; color:var(--muted); margin:12px 0 0; }
+    .divider { height:1px; background:var(--line); margin:23px 0 20px; }
+    .tips-title { font-size:13px; font-weight:700; margin:0 0 12px; }
+    .checks { display:grid; grid-template-columns:1fr 1fr; gap:10px 12px; }
+    .check { display:flex; align-items:center; gap:8px; color:var(--muted); font-size:12px; }
+    .check-icon { display:grid; place-items:center; width:18px; height:18px; border:1px solid #dce3dd; border-radius:50%; color:transparent; font-size:11px; flex:none; }
+    .check.ok { color:var(--green); } .check.ok .check-icon { background:var(--mint); border-color:var(--mint); color:var(--green); }
+    .privacy { background:#f1f7f2; border:1px solid #dfebe1; border-radius:14px; padding:16px; display:flex; gap:12px; margin-top:16px; }
+    .privacy-icon { color:var(--green); flex:none; font-size:19px; }
+    .privacy strong { display:block; font-size:13px; margin-bottom:3px; }
+    .privacy p { color:#5e6d62; font-size:12px; margin:0; }
+    .generator { background:#f9fbf8; border:1px solid var(--line); border-radius:15px; padding:16px; margin-top:18px; }
+    .gen-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:13px; }
+    .gen-head strong { font-size:13px; }
+    .length-label { color:var(--muted); font-size:12px; }
+    input[type=range] { width:100%; accent-color:var(--green); }
+    .range-labels { display:flex; justify-content:space-between; color:#8b968e; font-size:11px; margin-top:1px; }
+    .gen-actions { display:flex; gap:9px; margin-top:14px; }
+    .primary { flex:1; color:white; background:var(--green); border-radius:10px; padding:11px 14px; font-size:13px; }
+    .primary:hover { background:#10583d; }
+    .outline { color:var(--green); background:white; border:1px solid #cddbd1; border-radius:10px; padding:10px 13px; font-size:13px; }
+    .outline:hover { background:var(--mint); }
+    .side { display:grid; gap:14px; }
+    .side .card { padding:22px; }
+    .side h2 { margin-bottom:8px; }
+    .side p { color:var(--muted); font-size:13px; margin:0; }
+    .tip-list { display:grid; gap:14px; margin-top:17px; }
+    .tip { display:flex; gap:10px; font-size:12px; color:var(--muted); }
+    .tip b { color:var(--ink); display:block; font-size:12px; margin-bottom:2px; }
+    .tip-num { background:var(--mint); color:var(--green); border-radius:8px; width:25px; height:25px; flex:none; display:grid; place-items:center; font-size:11px; font-weight:750; }
+    footer { text-align:center; color:#8b968e; font-size:11px; margin:28px auto 0; }
+    @media (max-width:720px) { .shell{padding:20px 16px 38px} header{padding-bottom:36px}.layout{grid-template-columns:1fr}.hero p{font-size:15px}.card{padding:21px}.side{grid-template-columns:1fr 1fr} }
+    @media (max-width:470px) { .side{grid-template-columns:1fr}.checks{grid-template-columns:1fr 1fr}.local-tag{font-size:11px;padding:6px 9px} }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">⌑</span>keywise</div>
+      <span class="local-tag">● &nbsp;Private by design</span>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="eyebrow">Your password, your device</div>
+        <h1>A little checkup<br>for your password.</h1>
+        <p>See how tough it may be to guess, or create a fresh one in a click. Your password stays right here in your browser.</p>
+      </section>
+      <section class="layout" aria-label="Password tools">
+        <div class="card">
+          <h2>Check a password</h2>
+          <p class="sub">Type a password to see how it holds up.</p>
+          <div class="input-wrap">
+            <input id="password" type="password" autocomplete="new-password" spellcheck="false" placeholder="Enter a password" aria-label="Password to check">
+            <button class="quiet input-action" id="toggle" type="button" aria-label="Show password">Show</button>
+          </div>
+          <div class="meter" aria-live="polite">
+            <div class="meter-top"><span>Strength estimate</span><span id="strength" class="status">Waiting for input</span></div>
+            <div class="track" role="meter" aria-label="Password strength" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><div class="fill" id="fill"></div></div>
+            <p id="feedback" class="feedback">Your password is checked only in this page.</p>
+          </div>
+          <div class="divider"></div>
+          <p class="tips-title">A stronger password usually has</p>
+          <div class="checks" aria-live="polite">
+            <div class="check" data-rule="length"><span class="check-icon">✓</span>12+ characters</div>
+            <div class="check" data-rule="upper"><span class="check-icon">✓</span>Upper &amp; lowercase</div>
+            <div class="check" data-rule="number"><span class="check-icon">✓</span>A number</div>
+            <div class="check" data-rule="symbol"><span class="check-icon">✓</span>A symbol</div>
+          </div>
+          <div class="privacy"><span class="privacy-icon" aria-hidden="true">◈</span><div><strong>Your privacy comes first</strong><p>This page checks your password in your browser. It does not send it to a server or save it. Avoid entering a password you already use on an important account.</p></div></div>
+          <div class="generator">
+            <div class="gen-head"><strong>Make a password</strong><span class="length-label">Length: <b id="lengthValue">18</b></span></div>
+            <input id="length" type="range" min="12" max="32" value="18" aria-label="Generated password length">
+            <div class="range-labels"><span>12</span><span>32</span></div>
+            <div class="gen-actions"><button class="primary" id="generate" type="button">✦ &nbsp;Generate password</button><button class="outline" id="copy" type="button" disabled>Copy</button></div>
+          </div>
+        </div>
+        <aside class="side">
+          <div class="card"><h2>What makes it strong?</h2><p>Longer passwords with a mix of character types are generally harder to guess. A unique password for every account helps limit damage if one is exposed.</p></div>
+          <div class="card"><h2>Quick tips</h2><div class="tip-list">
+            <div class="tip"><span class="tip-num">01</span><div><b>Go long</b>Try a memorable phrase or 12+ characters.</div></div>
+            <div class="tip"><span class="tip-num">02</span><div><b>Keep it unique</b>Don’t reuse passwords across sites.</div></div>
+            <div class="tip"><span class="tip-num">03</span><div><b>Use a password manager</b>It can help you keep track of strong, unique passwords.</div></div>
+          </div></div>
+        </aside>
+      </section>
+    </main>
+    <footer>Strength is an estimate, not a guarantee. This tool is for guidance.</footer>
+  </div>
+  <script>
+    const input = document.querySelector('#password');
+    const strength = document.querySelector('#strength');
+    const fill = document.querySelector('#fill');
+    const feedback = document.querySelector('#feedback');
+    const meter = document.querySelector('[role="meter"]');
+    const rules = {
+      length: p => p.length >= 12,
+      upper: p => /[a-z]/.test(p) && /[A-Z]/.test(p),
+      number: p => /\d/.test(p),
+      symbol: p => /[^A-Za-z0-9]/.test(p)
+    };
+    function scorePassword(p) {
+      if (!p) return 0;
+      let score = 0;
+      if (p.length >= 8) score++;
+      if (p.length >= 12) score++;
+      if (/[a-z]/.test(p) && /[A-Z]/.test(p)) score++;
+      if (/\d/.test(p) && /[^A-Za-z0-9]/.test(p)) score++;
+      if (/(.)\1{2,}/.test(p) || /^(password|qwerty|letmein|welcome|123456)/i.test(p)) score = Math.min(score, 1);
+      if (/^(password|qwerty|letmein|welcome|123456)/i.test(p)) score = 0;
+      return score;
+    }
+    function update() {
+      const p = input.value;
+      const n = scorePassword(p);
+      const labels = ['Very weak', 'Weak', 'Fair', 'Good', 'Strong'];
+      const colors = ['#c84b45', '#d4774a', '#d5a63b', '#76a85c', '#23805a'];
+      strength.textContent = p ? labels[n] : 'Waiting for input';
+      fill.style.width = p ? `${[8, 25, 48, 73, 100][n]}%` : '0%';
+      fill.style.background = p ? colors[n] : '#cbd4cd';
+      meter.setAttribute('aria-valuenow', p ? n : 0);
+      feedback.textContent = !p ? 'Your password is checked only in this page.' : n < 2 ? 'Try making it longer and less predictable.' : n < 4 ? 'A few tweaks could make it harder to guess.' : 'Nice work. A unique password for each account is best.';
+      Object.entries(rules).forEach(([name, test]) => document.querySelector(`[data-rule="${name}"]`).classList.toggle('ok', !!p && test(p)));
+    }
+    input.addEventListener('input', update);
+    document.querySelector('#toggle').addEventListener('click', e => {
+      const show = input.type === 'password'; input.type = show ? 'text' : 'password';
+      e.currentTarget.textContent = show ? 'Hide' : 'Show'; e.currentTarget.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    });
+    const range = document.querySelector('#length');
+    range.addEventListener('input', () => document.querySelector('#lengthValue').textContent = range.value);
+    function randomIndex(max) {
+      const limit = Math.floor(256 / max) * max;
+      const bytes = new Uint8Array(1);
+      do { crypto.getRandomValues(bytes); } while (bytes[0] >= limit);
+      return bytes[0] % max;
+    }
+    function generatePassword(length) {
+      const groups = ['ABCDEFGHJKLMNPQRSTUVWXYZ', 'abcdefghijkmnopqrstuvwxyz', '23456789', '!@#$%&*+-_?'];
+      const chars = groups.map(group => group[randomIndex(group.length)]);
+      const all = groups.join('');
+      while (chars.length < length) chars.push(all[randomIndex(all.length)]);
+      for (let i = chars.length - 1; i > 0; i--) { const j = randomIndex(i + 1); [chars[i], chars[j]] = [chars[j], chars[i]]; }
+      return chars.join('');
+    }
+    document.querySelector('#generate').addEventListener('click', () => {
+      input.value = generatePassword(Number(range.value)); input.type = 'text';
+      document.querySelector('#toggle').textContent = 'Hide'; document.querySelector('#toggle').setAttribute('aria-label', 'Hide password');
+      document.querySelector('#copy').disabled = false; document.querySelector('#copy').textContent = 'Copy'; update(); input.focus();
+    });
+    document.querySelector('#copy').addEventListener('click', async e => {
+      try { await navigator.clipboard.writeText(input.value); e.currentTarget.textContent = 'Copied!'; }
+      catch { input.select(); document.execCommand('copy'); e.currentTarget.textContent = 'Copied!'; }
+      setTimeout(() => e.currentTarget.textContent = 'Copy', 1400);
+    });
+    input.addEventListener('input', () => { document.querySelector('#copy').disabled = !input.value; });
+  </script>
+</body>
+</html>
