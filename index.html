@@ -69,6 +69,8 @@
     @media (max-width:720px) { .shell{padding:20px 16px 38px} header{padding-bottom:36px}.layout{grid-template-columns:1fr}.hero p{font-size:15px}.card{padding:21px}.side{grid-template-columns:1fr 1fr} }
     @media (max-width:470px) { .side{grid-template-columns:1fr}.checks{grid-template-columns:1fr 1fr}.local-tag{font-size:11px;padding:6px 9px} }
   </style>
+  <link rel="stylesheet" href="https://pyscript.net/releases/2026.7.3/core.css">
+  <script type="module" src="https://pyscript.net/releases/2026.7.3/core.js"></script>
 </head>
 <body>
   <div class="shell">
@@ -123,73 +125,7 @@
     </main>
     <footer>Strength is an estimate, not a guarantee. This tool is for guidance.</footer>
   </div>
-  <script>
-    const input = document.querySelector('#password');
-    const strength = document.querySelector('#strength');
-    const fill = document.querySelector('#fill');
-    const feedback = document.querySelector('#feedback');
-    const meter = document.querySelector('[role="meter"]');
-    const rules = {
-      length: p => p.length >= 12,
-      upper: p => /[a-z]/.test(p) && /[A-Z]/.test(p),
-      number: p => /\d/.test(p),
-      symbol: p => /[^A-Za-z0-9]/.test(p)
-    };
-    function scorePassword(p) {
-      if (!p) return 0;
-      let score = 0;
-      if (p.length >= 8) score++;
-      if (p.length >= 12) score++;
-      if (/[a-z]/.test(p) && /[A-Z]/.test(p)) score++;
-      if (/\d/.test(p) && /[^A-Za-z0-9]/.test(p)) score++;
-      if (/(.)\1{2,}/.test(p) || /^(password|qwerty|letmein|welcome|123456)/i.test(p)) score = Math.min(score, 1);
-      if (/^(password|qwerty|letmein|welcome|123456)/i.test(p)) score = 0;
-      return score;
-    }
-    function update() {
-      const p = input.value;
-      const n = scorePassword(p);
-      const labels = ['Very weak', 'Weak', 'Fair', 'Good', 'Strong'];
-      const colors = ['#c84b45', '#d4774a', '#d5a63b', '#76a85c', '#23805a'];
-      strength.textContent = p ? labels[n] : 'Waiting for input';
-      fill.style.width = p ? `${[8, 25, 48, 73, 100][n]}%` : '0%';
-      fill.style.background = p ? colors[n] : '#cbd4cd';
-      meter.setAttribute('aria-valuenow', p ? n : 0);
-      feedback.textContent = !p ? 'Your password is checked only in this page.' : n < 2 ? 'Try making it longer and less predictable.' : n < 4 ? 'A few tweaks could make it harder to guess.' : 'Nice work. A unique password for each account is best.';
-      Object.entries(rules).forEach(([name, test]) => document.querySelector(`[data-rule="${name}"]`).classList.toggle('ok', !!p && test(p)));
-    }
-    input.addEventListener('input', update);
-    document.querySelector('#toggle').addEventListener('click', e => {
-      const show = input.type === 'password'; input.type = show ? 'text' : 'password';
-      e.currentTarget.textContent = show ? 'Hide' : 'Show'; e.currentTarget.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
-    });
-    const range = document.querySelector('#length');
-    range.addEventListener('input', () => document.querySelector('#lengthValue').textContent = range.value);
-    function randomIndex(max) {
-      const limit = Math.floor(256 / max) * max;
-      const bytes = new Uint8Array(1);
-      do { crypto.getRandomValues(bytes); } while (bytes[0] >= limit);
-      return bytes[0] % max;
-    }
-    function generatePassword(length) {
-      const groups = ['ABCDEFGHJKLMNPQRSTUVWXYZ', 'abcdefghijkmnopqrstuvwxyz', '23456789', '!@#$%&*+-_?'];
-      const chars = groups.map(group => group[randomIndex(group.length)]);
-      const all = groups.join('');
-      while (chars.length < length) chars.push(all[randomIndex(all.length)]);
-      for (let i = chars.length - 1; i > 0; i--) { const j = randomIndex(i + 1); [chars[i], chars[j]] = [chars[j], chars[i]]; }
-      return chars.join('');
-    }
-    document.querySelector('#generate').addEventListener('click', () => {
-      input.value = generatePassword(Number(range.value)); input.type = 'text';
-      document.querySelector('#toggle').textContent = 'Hide'; document.querySelector('#toggle').setAttribute('aria-label', 'Hide password');
-      document.querySelector('#copy').disabled = false; document.querySelector('#copy').textContent = 'Copy'; update(); input.focus();
-    });
-    document.querySelector('#copy').addEventListener('click', async e => {
-      try { await navigator.clipboard.writeText(input.value); e.currentTarget.textContent = 'Copied!'; }
-      catch { input.select(); document.execCommand('copy'); e.currentTarget.textContent = 'Copied!'; }
-      setTimeout(() => e.currentTarget.textContent = 'Copy', 1400);
-    });
-    input.addEventListener('input', () => { document.querySelector('#copy').disabled = !input.value; });
-  </script>
+  <script type="py" src="./main.py"></script>
 </body>
 </html>
+
