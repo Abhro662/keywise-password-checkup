@@ -1,5 +1,7 @@
 # Keywise password checkup
 
+**Try the live app:** [Keywise password checkup](https://abhro662.github.io/keywise-password-checkup/)
+
 A password strength checker and random password generator written in Python. The public version runs the Python code in the browser with [PyScript](https://docs.pyscript.net/), so passwords stay on the user's device while the app can be hosted as a static GitHub Pages site.
 
 ## Run it locally
